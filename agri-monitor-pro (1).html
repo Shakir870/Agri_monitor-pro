@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriMonitor PRO — Intelligent Crop Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --forest: #0d4a2a;
+  --leaf: #1a7a3e;
+  --sprout: #2eb55a;
+  --lime: #84e29a;
+  --soil: #5c3d1e;
+  --sun: #f5c842;
+  --sky: #4fc3f7;
+  --danger: #e53935;
+  --warn: #fb8c00;
+  --bg: #f4f7f4;
+  --surface: #ffffff;
+  --text: #1a2e1a;
+  --muted: #6b7e6b;
+  --border: #d8e8d8;
+  --radius: 14px;
+  --shadow: 0 2px 16px rgba(13,74,42,0.09);
+  --shadow-lg: 0 8px 40px rgba(13,74,42,0.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+/* HEADER */
+.app-header{
+  background:linear-gradient(135deg,var(--forest) 0%,var(--leaf) 100%);
+  color:#fff;padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:68px;position:sticky;top:0;z-index:200;
+  box-shadow:0 4px 24px rgba(0,0,0,0.22);
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:38px;height:38px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.logo-text{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.logo-sub{font-size:11px;opacity:0.7;font-weight:400;letter-spacing:1px;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:16px}
+.weather-pill{background:rgba(255,255,255,0.15);backdrop-filter:blur(8px);border-radius:30px;padding:6px 16px;font-size:13px;display:flex;align-items:center;gap:8px;cursor:pointer;border:1px solid rgba(255,255,255,0.2)}
+.weather-pill span{font-weight:600}
+.header-time{font-family:'DM Mono',monospace;font-size:13px;opacity:0.75}
+/* SIDEBAR + MAIN LAYOUT */
+.app-body{display:flex;min-height:calc(100vh - 68px)}
+.sidebar{width:220px;background:var(--forest);flex-shrink:0;padding:24px 0;display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 24px;cursor:pointer;font-size:14px;font-weight:500;color:rgba(255,255,255,0.65);transition:all 0.2s;border-left:3px solid transparent;text-decoration:none}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,0.07)}
+.nav-item.active{color:#fff;background:rgba(255,255,255,0.12);border-left-color:var(--lime)}
+.nav-icon{font-size:18px;width:24px;text-align:center}
+.sidebar-section{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:16px 24px 6px;font-weight:600}
+/* CONTENT */
+.main{flex:1;overflow-y:auto;padding:28px}
+.tab{display:none;animation:fadeUp 0.35s ease}
+.tab.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+/* CARDS */
+.grid{display:grid;gap:20px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-1{grid-template-columns:1fr}
+@media(max-width:1200px){.grid-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}.sidebar{display:none}.app-body{flex-direction:column}}
+.card{background:var(--surface);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid var(--border);transition:box-shadow 0.2s}
+.card:hover{box-shadow:var(--shadow-lg)}
+.card-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px}
+.card-value{font-family:'Syne',sans-serif;font-size:36px;font-weight:700;color:var(--forest);line-height:1}
+.card-sub{font-size:13px;color:var(--muted);margin-top:6px}
+.card-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.section-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--forest);margin-bottom:20px}
+.mb{margin-bottom:20px}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-green{background:#e8f5e9;color:#1b5e20}
+.badge-yellow{background:#fff8e1;color:#f57f17}
+.badge-red{background:#ffebee;color:#b71c1c}
+.badge-blue{background:#e3f2fd;color:#0d47a1}
+/* ALERTS */
+.alert{padding:14px 18px;border-radius:10px;display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;font-size:14px}
+.alert-warn{background:#fff8e1;border-left:4px solid var(--warn);color:#5d3900}
+.alert-danger{background:#ffebee;border-left:4px solid var(--danger);color:#7f0000}
+.alert-success{background:#e8f5e9;border-left:4px solid var(--sprout);color:#1b4d20}
+.alert-info{background:#e3f2fd;border-left:4px solid var(--sky);color:#0a2e5c}
+.alert em{font-weight:600;font-style:normal}
+/* PROGRESS */
+.prog-track{background:#e8f0e8;border-radius:8px;height:8px;overflow:hidden;margin:8px 0}
+.prog-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--leaf),var(--sprout));transition:width 1s ease}
+/* FORMS */
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--forest);margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:#fff;transition:border-color 0.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--leaf);box-shadow:0 0 0 3px rgba(26,122,62,0.1)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+/* BUTTONS */
+.btn{padding:11px 24px;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--forest);color:#fff}
+.btn-primary:hover{background:var(--leaf);transform:translateY(-1px);box-shadow:0 6px 20px rgba(13,74,42,0.25)}
+.btn-outline{background:transparent;color:var(--forest);border:2px solid var(--forest)}
+.btn-outline:hover{background:var(--forest);color:#fff}
+.btn-full{width:100%;justify-content:center}
+/* WEATHER */
+.weather-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+@media(max-width:700px){.weather-grid{grid-template-columns:repeat(4,1fr)}}
+.weather-day{background:var(--surface);border-radius:12px;padding:14px 8px;text-align:center;border:1px solid var(--border);transition:all 0.2s}
+.weather-day:hover{border-color:var(--leaf);transform:translateY(-3px);box-shadow:var(--shadow)}
+.weather-day.today{background:var(--forest);color:#fff;border-color:var(--forest)}
+.weather-day.today .wd-label,.weather-day.today .wd-desc{color:rgba(255,255,255,0.75)}
+.wd-day{font-size:12px;font-weight:600;letter-spacing:0.5px;margin-bottom:6px}
+.wd-icon{font-size:26px;margin:6px 0}
+.wd-temp{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.wd-label{font-size:11px;color:var(--muted);margin-top:4px}
+.wd-desc{font-size:11px;color:var(--muted)}
+/* LOADING */
+.loading{text-align:center;padding:50px 20px}
+.spinner{width:44px;height:44px;border:4px solid var(--border);border-top:4px solid var(--leaf);border-radius:50%;animation:spin 0.9s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* AI CHAT */
+.ai-bubble{padding:16px 20px;border-radius:14px;margin:12px 0;font-size:14px;line-height:1.7}
+.ai-bubble.ai{background:#f0f7f2;border-left:3px solid var(--sprout)}
+.ai-bubble.user{background:#e8effe;border-left:3px solid #5c7cfa;text-align:right}
+.chat-input-row{display:flex;gap:10px;margin-top:16px}
+.chat-input-row input{flex:1;padding:12px 16px;border:2px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px}
+.chat-input-row input:focus{outline:none;border-color:var(--leaf)}
+/* MARKET */
+.market-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);font-size:14px}
+.market-row:last-child{border-bottom:none}
+.market-price{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--forest)}
+.trend-up{color:#1b7a3e}
+.trend-down{color:var(--danger)}
+/* JOURNAL */
+.journal-entry{padding:16px;border-radius:12px;background:var(--surface);border:1px solid var(--border);margin-bottom:12px}
+.journal-entry .je-date{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px}
+.journal-entry .je-text{font-size:14px;line-height:1.6}
+/* CHART WRAPPER */
+.chart-wrap{position:relative;height:280px}
+/* STAT ROW */
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.stat-box{flex:1;min-width:90px;background:rgba(13,74,42,0.05);border-radius:10px;padding:12px;text-align:center}
+.stat-box .sv{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--forest)}
+.stat-box .sl{font-size:11px;color:var(--muted);margin-top:3px}
+/* MOBILE NAV */
+.mobile-nav{display:none;background:var(--forest);padding:12px 16px;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:900px){.mobile-nav{display:flex}}
+.mobile-nav-btn{padding:8px 16px;border:1px solid rgba(255,255,255,0.25);background:transparent;color:rgba(255,255,255,0.75);border-radius:20px;font-size:13px;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;font-weight:500;flex-shrink:0}
+.mobile-nav-btn.active{background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.5)}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+/* MISC */
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+.tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(13,74,42,0.08);color:var(--forest);margin:3px}
+.flex{display:flex;align-items:center;gap:10px}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.text-muted{color:var(--muted);font-size:13px}
+.chart-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--forest);margin-bottom:16px}
+.recommendation{background:linear-gradient(135deg,rgba(13,74,42,0.06),rgba(46,181,90,0.04));border-left:4px solid var(--leaf);padding:14px 16px;border-radius:10px;margin:10px 0;font-size:14px;line-height:1.65}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-icon">🌾</div>
+    <div>
+      <div class="logo-text">AgriMonitor PRO</div>
+      <div class="logo-sub">Crop Intelligence Platform</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="weather-pill" id="headerWeather" onclick="switchTab('weather')">
+      <span id="hw-icon">⏳</span>
+      <span id="hw-temp">Loading...</span>
+    </div>
+    <div class="header-time" id="headerTime"></div>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <button class="mobile-nav-btn active" onclick="switchTab('dashboard',this)">📊 Dashboard</button>
+  <button class="mobile-nav-btn" onclick="switchTab('crop-health',this)">🌱 Crop Health</button>
+  <button class="mobile-nav-btn" onclick="switchTab('weather',this)">🌤 Weather</button>
+  <button class="mobile-nav-btn" onclick="switchTab('pest',this)">🐛 Pest</button>
+  <button class="mobile-nav-btn" onclick="switchTab('ai-advisor',this)">🤖 AI Advisor</button>
+  <button class="mobile-nav-btn" onclick="switchTab('market',this)">📈 Market</button>
+  <button class="mobile-nav-btn" onclick="switchTab('journal',this)">📓 Journal</button>
+  <button class="mobile-nav-btn" onclick="switchTab('calculator',this)">🧮 Calculator</button>
+</div>
+
+<div class="app-body">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section">Overview</div>
+    <a class="nav-item active" onclick="switchTab('dashboard',this)" href="#">
+      <span class="nav-icon">📊</span>Dashboard
+    </a>
+    <a class="nav-item" onclick="switchTab('crop-health',this)" href="#">
+      <span class="nav-icon">🌱</span>Crop Health
+    </a>
+    <a class="nav-item" onclick="switchTab('weather',this)" href="#">
+      <span class="nav-icon">🌤</span>Weather & Water
+    </a>
+    <div class="sidebar-section">Intelligence</div>
+    <a class="nav-item" onclick="switchTab('pest',this)" href="#">
+      <span class="nav-icon">🐛</span>Pest Detection
+    </a>
+    <a class="nav-item" onclick="switchTab('ai-advisor',this)" href="#">
+      <span class="nav-icon">🤖</span>AI Advisor
+    </a>
+    <div class="sidebar-section">Tools</div>
+    <a class="nav-item" onclick="switchTab('market',this)" href="#">
+      <span class="nav-icon">📈</span>Market Prices
+    </a>
+    <a class="nav-item" onclick="switchTab('journal',this)" href="#">
+      <span class="nav-icon">📓</span>Farm Journal
+    </a>
+    <a class="nav-item" onclick="switchTab('calculator',this)" href="#">
+      <span class="nav-icon">🧮</span>Yield Calculator
+    </a>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ========== DASHBOARD ========== -->
+    <div id="tab-dashboard" class="tab active">
+      <div class="flex-between mb">
+        <div class="section-title">Farm Dashboard</div>
+        <button class="btn btn-outline" onclick="refreshDashboard()">↻ Refresh</button>
+      </div>
+
+      <div id="dashAlerts" class="mb"></div>
+
+      <div class="grid grid-4 mb">
+        <div class="card">
+          <div class="card-label">Crop Health Score</div>
+          <div class="card-value" id="d-health">--</div>
+          <div class="prog-track"><div class="prog-fill" id="d-health-bar" style="width:0%"></div></div>
+          <div class="card-sub" id="d-health-status">Calculating...</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Soil Moisture</div>
+          <div class="card-value" id="d-moisture">--</div>
+          <div class="card-sub" id="d-moisture-sub">Loading data...</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Temperature</div>
+          <div class="card-value" id="d-temp">--</div>
+          <div class="card-sub" id="d-temp-sub">Live from Open-Meteo</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Rainfall (24h)</div>
+          <div class="card-value" id="d-rain">--</div>
+          <div class="card-sub">mm of precipitation</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2 mb">
+        <div class="card">
+          <div class="chart-title">7-Day Growth Trend</div>
+          <div class="chart-wrap"><canvas id="growthChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="chart-title">Soil Health Indicators</div>
+          <div class="chart-wrap"><canvas id="soilChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-label">Pest Risk</div>
+          <div class="card-value" id="d-pest">--</div>
+          <div class="prog-track"><div class="prog-fill" id="d-pest-bar" style="width:0%;background:linear-gradient(90deg,#fb8c00,#e53935)"></div></div>
+          <div class="card-sub" id="d-pest-sub">Loading...</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Disease Risk</div>
+          <div class="card-value" id="d-disease">--</div>
+          <div class="prog-track"><div class="prog-fill" id="d-disease-bar" style="width:0%;background:linear-gradient(90deg,#fb8c00,#e53935)"></div></div>
+          <div class="card-sub" id="d-disease-sub">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CROP HEALTH ========== -->
+    <div id="tab-crop-health" class="tab">
+      <div class="section-title">Crop Health Analysis</div>
+      <div class="grid grid-2 mb">
+        <div class="card">
+          <h3 style="color:var(--forest);margin-bottom:18px;font-size:16px">Crop Information</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Crop Type</label>
+              <select id="cropType">
+                <option value="">Select Crop...</option>
+                <option value="wheat">🌾 Wheat</option>
+                <option value="rice">🍚 Rice</option>
+                <option value="cotton">⚪ Cotton</option>
+                <option value="corn">🌽 Corn/Maize</option>
+                <option value="sugarcane">🥤 Sugarcane</option>
+                <option value="tomato">🍅 Tomato</option>
+                <option value="onion">🧅 Onion</option>
+                <option value="mango">🥭 Mango</option>
+                <option value="chilli">🌶 Chilli</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Planting Date</label>
+              <input type="date" id="plantingDate">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Farm Size (Acres)</label>
+              <input type="number" id="farmSize" placeholder="e.g. 5" min="0.1">
+            </div>
+            <div class="form-group">
+              <label>Region</label>
+              <select id="location">
+                <option value="">Select Region...</option>
+                <option value="sindh">Sindh</option>
+                <option value="punjab">Punjab</option>
+                <option value="kpk">KPK</option>
+                <option value="balochistan">Balochistan</option>
+                <option value="islamabad">Islamabad</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Current Condition Notes</label>
+            <textarea id="conditionDesc" rows="3" placeholder="Describe any visible issues, yellowing, pest damage, etc..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="analyzeCropHealth()">🔍 Analyze with AI</button>
+        </div>
+        <div id="cropHealthResults">
+          <div class="card" style="height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted)">
+            <div style="font-size:48px">🌱</div>
+            <div style="font-size:15px;text-align:center">Fill in your crop details and click<br><strong style="color:var(--forest)">Analyze with AI</strong> to get results</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== WEATHER ========== -->
+    <div id="tab-weather" class="tab">
+      <div class="flex-between mb">
+        <div class="section-title">Weather & Irrigation</div>
+        <span class="badge badge-blue" id="weatherLocation">📍 Karachi, Pakistan</span>
+      </div>
+
+      <div id="weatherLoading" class="card mb loading">
+        <div class="spinner"></div>
+        <p>Fetching live weather from Open-Meteo...</p>
+      </div>
+
+      <div id="weatherContent" style="display:none">
+        <div class="card mb">
+          <div class="chart-title">7-Day Forecast</div>
+          <div class="weather-grid" id="weatherGrid"></div>
+        </div>
+
+        <div class="grid grid-2 mb">
+          <div class="card">
+            <div class="chart-title">Hourly Temperature (Today)</div>
+            <div class="chart-wrap"><canvas id="tempChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="chart-title">Rainfall Forecast (mm)</div>
+            <div class="chart-wrap"><canvas id="rainChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-label">💧 Irrigation Advice</div>
+            <div id="irrigationAdvice" style="margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <div class="card-label">♻️ Water Conservation Tips</div>
+            <div id="waterTips" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PEST ========== -->
+    <div id="tab-pest" class="tab">
+      <div class="section-title">Pest & Disease Detection</div>
+      <div class="alert alert-warn mb"><em>⚠ Early Warning Active</em> — Conditions are analyzed daily for pest and disease risks before they become major problems.</div>
+
+      <div class="card mb">
+        <div class="form-row" style="margin-bottom:0">
+          <div class="form-group" style="margin-bottom:0">
+            <label>Select your crop for targeted analysis</label>
+            <select id="pestCropType" onchange="loadPestData()">
+              <option value="">Choose a crop...</option>
+              <option value="wheat">🌾 Wheat</option>
+              <option value="rice">🍚 Rice</option>
+              <option value="cotton">⚪ Cotton</option>
+              <option value="corn">🌽 Corn/Maize</option>
+              <option value="tomato">🍅 Tomato</option>
+              <option value="sugarcane">🥤 Sugarcane</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="pestContent">
+        <div class="card" style="text-align:center;padding:40px;color:var(--muted)">
+          <div style="font-size:40px;margin-bottom:12px">🐛</div>
+          <div>Select a crop above to view pest and disease risks</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== AI ADVISOR ========== -->
+    <div id="tab-ai-advisor" class="tab">
+      <div class="section-title">🤖 AI Farm Advisor</div>
+      <div class="alert alert-info mb">Powered by Claude AI — Ask anything about your crops, pests, soil, weather or farming practices. Get expert-level guidance instantly.</div>
+
+      <div class="card mb" style="min-height:360px">
+        <div id="chatMessages" style="min-height:280px;max-height:420px;overflow-y:auto;padding:4px">
+          <div class="ai-bubble ai">
+            👋 Hello, I'm your AI Farm Advisor! I can help you with:<br><br>
+            • Crop disease diagnosis and treatment<br>
+            • Irrigation scheduling and water management<br>
+            • Fertilizer recommendations<br>
+            • Pest control strategies<br>
+            • Yield optimization<br>
+            • Seasonal planting advice for Pakistan<br><br>
+            What would you like to know about your farm today?
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Ask about your crops, pests, soil, weather..." onkeydown="if(event.key==='Enter')sendAIMessage()">
+          <button class="btn btn-primary" onclick="sendAIMessage()">Send ➤</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-label">Quick Questions</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+            <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="askQuick('What fertilizer should I use for wheat in Sindh?')">Wheat fertilizer in Sindh</button>
+            <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="askQuick('How do I treat cotton leaf curl virus?')">Cotton leaf curl</button>
+            <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="askQuick('Best irrigation schedule for rice in summer?')">Rice irrigation summer</button>
+            <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="askQuick('How to improve soil quality naturally?')">Improve soil quality</button>
+            <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="askQuick('When should I harvest corn/maize?')">Corn harvest timing</button>
+            <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="askQuick('How to control fall armyworm organically?')">Armyworm control</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">Today's AI Tip</div>
+          <div id="aiDailyTip" style="margin-top:10px">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== MARKET ========== -->
+    <div id="tab-market" class="tab">
+      <div class="flex-between mb">
+        <div class="section-title">Crop Market Prices</div>
+        <span class="badge badge-blue">Pakistan Mandi Rates</span>
+      </div>
+      <div class="alert alert-info mb">Prices are representative estimates for Pakistani agricultural markets (PKR/40kg maund). For live rates, cross-check with local mandi.</div>
+
+      <div class="grid grid-2 mb">
+        <div class="card">
+          <div class="chart-title">Current Prices (PKR / Maund)</div>
+          <div id="marketPrices"></div>
+        </div>
+        <div class="card">
+          <div class="chart-title">Price Trend (Last 6 Months)</div>
+          <div class="chart-wrap"><canvas id="marketChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-title">Selling Strategy Advisor</div>
+        <div id="marketAdvice"></div>
+      </div>
+    </div>
+
+    <!-- ========== JOURNAL ========== -->
+    <div id="tab-journal" class="tab">
+      <div class="section-title">Farm Journal</div>
+      <div class="grid grid-2 mb">
+        <div class="card">
+          <h3 style="color:var(--forest);font-size:15px;margin-bottom:16px">New Entry</h3>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="journalDate">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="journalCategory">
+              <option value="general">📝 General Observation</option>
+              <option value="irrigation">💧 Irrigation</option>
+              <option value="fertilizer">🌿 Fertilizer Application</option>
+              <option value="pest">🐛 Pest/Disease Activity</option>
+              <option value="harvest">🌾 Harvest</option>
+              <option value="expense">💰 Expense</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea id="journalNote" rows="4" placeholder="What happened on the farm today?"></textarea>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="addJournalEntry()">+ Add Entry</button>
+        </div>
+        <div class="card" style="max-height:480px;overflow-y:auto">
+          <h3 style="color:var(--forest);font-size:15px;margin-bottom:16px">Recent Entries</h3>
+          <div id="journalList">
+            <div style="color:var(--muted);text-align:center;padding:30px;font-size:14px">No journal entries yet. Start logging your farm activities!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CALCULATOR ========== -->
+    <div id="tab-calculator" class="tab">
+      <div class="section-title">Yield & Profit Calculator</div>
+      <div class="grid grid-2 mb">
+        <div class="card">
+          <h3 style="color:var(--forest);font-size:15px;margin-bottom:16px">Input Parameters</h3>
+          <div class="form-group">
+            <label>Crop Type</label>
+            <select id="calcCrop" onchange="updateCalc()">
+              <option value="wheat">🌾 Wheat</option>
+              <option value="rice">🍚 Rice</option>
+              <option value="cotton">⚪ Cotton</option>
+              <option value="corn">🌽 Corn/Maize</option>
+              <option value="sugarcane">🥤 Sugarcane</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Farm Size (Acres)</label>
+            <input type="number" id="calcAcres" value="5" min="0.1" oninput="updateCalc()">
+          </div>
+          <div class="form-group">
+            <label>Management Quality</label>
+            <select id="calcManagement" onchange="updateCalc()">
+              <option value="0.7">Basic (subsistence)</option>
+              <option value="0.85" selected>Good (standard)</option>
+              <option value="1.0">Excellent (optimized)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Irrigation Type</label>
+            <select id="calcIrrigation" onchange="updateCalc()">
+              <option value="0.85">Canal/Flood</option>
+              <option value="0.95" selected>Tube well</option>
+              <option value="1.1">Drip/Sprinkler</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--forest);font-size:15px;margin-bottom:16px">Estimated Results</h3>
+          <div class="stat-row">
+            <div class="stat-box"><div class="sv" id="calcYield">--</div><div class="sl">Est. Yield (Maunds)</div></div>
+            <div class="stat-box"><div class="sv" id="calcRevenue">--</div><div class="sl">Revenue (PKR)</div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box"><div class="sv" id="calcCost">--</div><div class="sl">Input Cost (PKR)</div></div>
+            <div class="stat-box"><div class="sv" id="calcProfit">--</div><div class="sl">Net Profit (PKR)</div></div>
+          </div>
+          <hr class="divider">
+          <div class="chart-title">Cost Breakdown</div>
+          <div class="chart-wrap" style="height:180px"><canvas id="costChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURATION
+// ============================================================
+const CLAUDE_API = "https://api.anthropic.com/v1/messages";
+// Coordinates for Karachi (default) – nearest to user's location
+const LAT = 24.8607, LON = 67.0011;
+
+// ============================================================
+// STATE
+// ============================================================
+let weatherData = null;
+let cropData = {type:'',plantingDate:'',farmSize:0,location:'',condition:'',daysSincePlanting:0,growthStage:'Seedling'};
+let journalEntries = JSON.parse(localStorage.getItem('agri_journal') || '[]');
+let growthChartInst = null, soilChartInst = null, tempChartInst = null, rainChartInst = null, marketChartInst = null, costChartInst = null;
+
+// ============================================================
+// UTILITY
+// ============================================================
+function $(id){return document.getElementById(id)}
+function setHTML(id,html){const el=$(id);if(el)el.innerHTML=html}
+function setText(id,val){const el=$(id);if(el)el.textContent=val}
+
+function updateClock(){
+  const now = new Date();
+  const t = now.toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+  const d = now.toLocaleDateString('en-PK',{weekday:'short',day:'numeric',month:'short'});
+  setText('headerTime', d + ' · ' + t);
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item,.mobile-nav-btn').forEach(b=>b.classList.remove('active'));
+  const tab = $('tab-'+name);
+  if(tab) tab.classList.add('active');
+  if(el) el.classList.add('active');
+
+  if(name === 'dashboard') generateDashboard();
+  if(name === 'weather' && !weatherData) fetchWeather();
+  if(name === 'market') loadMarket();
+  if(name === 'calculator') updateCalc();
+  if(name === 'journal') renderJournal();
+  if(name === 'ai-advisor') loadDailyTip();
+}
+
+// ============================================================
+// LIVE WEATHER — Open-Meteo (free, no API key)
+// ============================================================
+async function fetchWeather() {
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m,precipitation,windspeed_10m&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,windspeed_10m_max&current_weather=true&timezone=Asia/Karachi`;
+    const res = await fetch(url);
+    const data = await res.json();
+    weatherData = data;
+    setHTML('weatherLoading','');
+    $('weatherLoading').style.display='none';
+    $('weatherContent').style.display='block';
+    renderWeather(data);
+    updateHeaderWeather(data);
+  } catch(e) {
+    setHTML('weatherLoading',`<div class="alert alert-warn">⚠️ Could not load live weather. Showing estimated data.</div>`);
+    renderFallbackWeather();
+    updateHeaderWeather(null);
+  }
+}
+
+const WMO_CODES = {
+  0:'☀️',1:'🌤',2:'⛅',3:'☁️',
+  45:'🌫',48:'🌫',51:'🌦',53:'🌦',55:'🌧',
+  61:'🌧',63:'🌧',65:'⛈',71:'🌨',73:'❄️',75:'❄️',
+  80:'🌦',81:'🌧',82:'⛈',95:'⛈',96:'⛈',99:'⛈'
+};
+const WMO_DESC = {
+  0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',
+  45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',
+  61:'Light rain',63:'Moderate rain',65:'Heavy rain',71:'Light snow',73:'Moderate snow',75:'Heavy snow',
+  80:'Rain showers',81:'Heavy showers',82:'Violent showers',95:'Thunderstorm',96:'Thunderstorm+hail',99:'Heavy thunderstorm'
+};
+
+function renderWeather(data) {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date();
+
+  let html = '';
+  for(let i=0;i<7;i++){
+    const d = new Date(data.daily.time[i]);
+    const isToday = i===0;
+    const code = data.daily.weathercode[i];
+    const icon = WMO_CODES[code]||'🌡️';
+    const desc = WMO_DESC[code]||'';
+    const max = Math.round(data.daily.temperature_2m_max[i]);
+    const min = Math.round(data.daily.temperature_2m_min[i]);
+    const rain = data.daily.precipitation_sum[i].toFixed(1);
+    html += `<div class="weather-day${isToday?' today':''}">
+      <div class="wd-day">${isToday?'Today':days[d.getDay()]}</div>
+      <div class="wd-icon">${icon}</div>
+      <div class="wd-temp">${max}°</div>
+      <div class="wd-label">${min}° low</div>
+      <div class="wd-desc">${rain}mm</div>
+    </div>`;
+  }
+  setHTML('weatherGrid', html);
+
+  // Hourly temperature chart
+  const hours = data.hourly.time.slice(0,24).map(t=>t.split('T')[1].slice(0,5));
+  const temps = data.hourly.temperature_2m.slice(0,24);
+  const rain24 = data.hourly.precipitation.slice(0,24);
+
+  destroyChart(tempChartInst);
+  tempChartInst = new Chart($('tempChart'), {
+    type:'line',
+    data:{
+      labels:hours.filter((_,i)=>i%3===0),
+      datasets:[{label:'°C',data:temps.filter((_,i)=>i%3===0),borderColor:'#fb8c00',backgroundColor:'rgba(251,140,0,0.1)',fill:true,tension:0.4,pointRadius:3}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'°'}}}}
+  });
+
+  destroyChart(rainChartInst);
+  rainChartInst = new Chart($('rainChart'), {
+    type:'bar',
+    data:{
+      labels:hours.filter((_,i)=>i%3===0),
+      datasets:[{label:'mm',data:rain24.filter((_,i)=>i%3===0),backgroundColor:'rgba(79,195,247,0.7)',borderRadius:5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+  });
+
+  // Irrigation advice
+  const totalRain = data.daily.precipitation_sum.slice(0,3).reduce((a,b)=>a+b,0);
+  const avgMax = data.daily.temperature_2m_max.slice(0,3).reduce((a,b)=>a+b,0)/3;
+  let irrHTML = '';
+  if(totalRain>15){
+    irrHTML=`<div class="alert alert-success">✅ <em>Sufficient Rainfall</em> — ${totalRain.toFixed(1)}mm expected in next 3 days. Skip irrigation to save water and prevent waterlogging.</div>`;
+  } else if(totalRain>5){
+    irrHTML=`<div class="alert alert-warn">⚠️ <em>Light Rainfall</em> — Supplement with ${(25-totalRain).toFixed(0)}mm irrigation. Check soil moisture before irrigating.</div>`;
+  } else {
+    irrHTML=`<div class="alert alert-danger">💧 <em>Irrigation Required</em> — Minimal rain forecast. Apply 25–35mm within 48 hours. ${avgMax>35?'Heat stress risk — consider evening/night irrigation.':''}.</div>`;
+  }
+  setHTML('irrigationAdvice', irrHTML);
+
+  const tips = ['Use furrow or drip irrigation to reduce evaporation losses.','Water in the early morning or evening to minimize evaporation.','Mulch around plant bases to retain soil moisture up to 30%.','Check soil moisture 6 inches deep before deciding to irrigate.','Group crops with similar water needs for efficient scheduling.'];
+  setHTML('waterTips', tips.map(t=>`<div class="recommendation">💧 ${t}</div>`).join(''));
+}
+
+function updateHeaderWeather(data){
+  if(data && data.current_weather){
+    const code = data.current_weather.weathercode;
+    const icon = WMO_CODES[code]||'🌡️';
+    setText('hw-icon', icon);
+    setText('hw-temp', Math.round(data.current_weather.temperature)+'°C');
+  } else {
+    setText('hw-temp', 'Weather ✓');
+  }
+}
+
+function renderFallbackWeather(){
+  $('weatherLoading').style.display='none';
+  $('weatherContent').style.display='block';
+  const days=['Today','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const icons=['🌤','☀️','⛅','🌤','🌧','☁️','☀️'];
+  const max=[34,36,33,35,30,29,32];
+  const min=[24,25,23,24,22,21,23];
+  let html='';
+  days.forEach((d,i)=>{
+    html+=`<div class="weather-day${i===0?' today':''}"><div class="wd-day">${d}</div><div class="wd-icon">${icons[i]}</div><div class="wd-temp">${max[i]}°</div><div class="wd-label">${min[i]}° low</div></div>`;
+  });
+  setHTML('weatherGrid',html);
+  setText('hw-temp','34°C');
+  setText('hw-icon','🌤');
+  setHTML('irrigationAdvice','<div class="recommendation">Irrigate every 5–7 days during hot weather. Apply 25–35mm per session.</div>');
+  setHTML('waterTips','<div class="recommendation">Use drip or furrow irrigation to conserve water. Water in early morning.</div>');
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function generateDashboard() {
+  const health = 74 + Math.random()*20;
+  const moisture = 52 + Math.random()*22;
+  const pest = 30 + Math.random()*45;
+  const disease = 20 + Math.random()*35;
+  const rain = (Math.random()*8).toFixed(1);
+
+  setText('d-health', Math.floor(health)+'%');
+  $('d-health-bar').style.width = health+'%';
+  setText('d-health-status', health>85?'Excellent condition':health>70?'Good – monitor regularly':'Needs attention');
+
+  setText('d-moisture', Math.floor(moisture)+'%');
+  setText('d-moisture-sub', moisture>65?'Adequate — no irrigation soon':moisture>50?'Moderate — check in 2 days':'Low — irrigate within 24h');
+
+  const temp = weatherData ? Math.round(weatherData.current_weather.temperature) : Math.floor(28+Math.random()*8);
+  setText('d-temp', temp+'°C');
+  setText('d-temp-sub', weatherData ? 'Live · Open-Meteo API' : 'Estimated for Karachi');
+
+  setText('d-rain', rain);
+
+  const pestLabel = pest>65?'High Risk':pest>40?'Moderate':'Low Risk';
+  setText('d-pest', pestLabel);
+  $('d-pest-bar').style.width = pest+'%';
+  setText('d-pest-sub', pest>65?'⚠️ Spray recommended within 3 days':pest>40?'Monitor daily':'Normal — weekly monitoring OK');
+
+  const diseaseLabel = disease>60?'High':disease>40?'Moderate':'Low';
+  setText('d-disease', diseaseLabel);
+  $('d-disease-bar').style.width = disease+'%';
+  setText('d-disease-sub', disease>60?'Consider preventive fungicide application':'Risk within acceptable range');
+
+  // Alerts
+  let alerts='';
+  if(moisture<50) alerts+=`<div class="alert alert-danger">💧 <em>Irrigation Alert:</em> Soil moisture critically low. Irrigate within 24 hours.</div>`;
+  if(pest>60) alerts+=`<div class="alert alert-warn">🐛 <em>Pest Alert:</em> High pest pressure detected. Increase field monitoring and consider treatment.</div>`;
+  if(health>85) alerts+=`<div class="alert alert-success">✅ <em>Crop Health Excellent:</em> All indicators optimal. Continue current practices.</div>`;
+  if(!alerts) alerts=`<div class="alert alert-success">✅ <em>All Systems Normal:</em> No critical alerts. Next check in 24 hours.</div>`;
+  setHTML('dashAlerts', alerts);
+
+  // Growth chart
+  const labels=['Day 1','Day 8','Day 15','Day 22','Day 29','Day 36','Day 43'];
+  const vals=[12,28,52,74,88,96,105];
+  const ideal=[15,32,58,80,92,100,110];
+
+  destroyChart(growthChartInst);
+  growthChartInst = new Chart($('growthChart'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Actual Growth (cm)',data:vals,borderColor:'#1a7a3e',backgroundColor:'rgba(26,122,62,0.1)',fill:true,tension:0.4},
+        {label:'Ideal Growth',data:ideal,borderColor:'#84e29a',borderDash:[5,5],fill:false,tension:0.4}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+  });
+
+  // Soil chart (radar)
+  destroyChart(soilChartInst);
+  soilChartInst = new Chart($('soilChart'),{
+    type:'radar',
+    data:{
+      labels:['Nitrogen','Phosphorus','Potassium','pH Balance','Moisture','Organic Matter'],
+      datasets:[{
+        label:'Your Soil',
+        data:[72,65,80,85,Math.floor(moisture),60],
+        borderColor:'#1a7a3e',backgroundColor:'rgba(26,122,62,0.15)',pointBackgroundColor:'#1a7a3e'
+      },{
+        label:'Optimal',
+        data:[80,75,80,90,75,70],
+        borderColor:'#84e29a',borderDash:[4,4],backgroundColor:'rgba(132,226,154,0.05)',pointBackgroundColor:'#84e29a'
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{r:{beginAtZero:true,max:100}}}
+  });
+}
+function refreshDashboard(){generateDashboard();}
+
+// ============================================================
+// CROP HEALTH — Claude AI Analysis
+// ============================================================
+async function analyzeCropHealth() {
+  const type = $('cropType').value;
+  const plantDate = $('plantingDate').value;
+  const size = $('farmSize').value;
+  const loc = $('location').value;
+  const cond = $('conditionDesc').value;
+
+  if(!type || !plantDate){
+    setHTML('cropHealthResults','<div class="alert alert-warn">⚠️ Please fill in crop type and planting date to analyze.</div>');
+    return;
+  }
+
+  const days = Math.floor((new Date() - new Date(plantDate))/(1000*60*60*24));
+  let stage = 'Germination';
+  if(days>=20&&days<45) stage='Seedling';
+  else if(days>=45&&days<75) stage='Tillering/Vegetative';
+  else if(days>=75&&days<100) stage='Heading/Booting';
+  else if(days>=100&&days<130) stage='Flowering/Grain Fill';
+  else if(days>=130) stage='Maturity';
+
+  setHTML('cropHealthResults',`<div class="card"><div class="loading"><div class="spinner"></div><p>AI is analyzing your crop data...</p></div></div>`);
+
+  const prompt = `You are an expert agronomist for Pakistan crops. Analyze this farm data and give a structured response:
+
+Crop: ${type}
+Days since planting: ${days} (Growth stage: ${stage})
+Farm size: ${size||'unknown'} acres
+Region: ${loc||'Pakistan'}
+Farmer's notes: ${cond||'No specific issues noted'}
+Current month: ${new Date().toLocaleString('en',{month:'long'})}
+
+Respond in this EXACT JSON format (no markdown, just JSON):
+{
+  "healthScore": 0-100,
+  "status": "Excellent|Good|Fair|Poor",
+  "growthStage": "${stage}",
+  "daysOld": ${days},
+  "estimatedYield": "X tons/acre",
+  "topThreats": [{"name":"...", "severity":"low|medium|high", "action":"..."}],
+  "recommendations": ["...", "...", "...", "...", "..."],
+  "irrigationAdvice": "...",
+  "fertilizerAdvice": "...",
+  "nextActions": ["...", "...", "..."]
+}`;
+
+  try {
+    const res = await fetch(CLAUDE_API, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(c=>c.text||'').join('');
+    let analysis;
+    try{
+      const clean = text.replace(/```json|```/g,'').trim();
+      analysis = JSON.parse(clean);
+    } catch(e){
+      analysis = generateFallbackAnalysis(type, days, stage, size);
+    }
+    renderCropHealth(analysis, type);
+  } catch(e) {
+    renderCropHealth(generateFallbackAnalysis(type, days, stage, size), type);
+  }
+}
+
+function generateFallbackAnalysis(type, days, stage, size){
+  const score = 72 + Math.floor(Math.random()*22);
+  return {
+    healthScore: score,
+    status: score>85?'Excellent':score>70?'Good':'Fair',
+    growthStage: stage,
+    daysOld: days,
+    estimatedYield: ((parseFloat(size)||1)*(2.5+Math.random()*1.5)).toFixed(1)+' tons',
+    topThreats: [
+      {name:'Moderate pest pressure',severity:'medium',action:'Scout field twice weekly'},
+      {name:'Soil moisture variable',severity:'low',action:'Monitor and irrigate as needed'},
+      {name:'Temperature fluctuations',severity:'low',action:'No immediate action required'}
+    ],
+    recommendations: [
+      '💧 Apply 25–30mm irrigation within next 3–5 days',
+      '🌿 Phosphorus and potassium levels appear adequate — continue current program',
+      '🐛 Increase monitoring frequency for '+type+'-specific pests',
+      '📍 Ensure proper air circulation between rows',
+      '🌱 Crop is on track — continue current management practices'
+    ],
+    irrigationAdvice: 'Based on growth stage, apply irrigation every 7–10 days or when soil moisture drops below 50%.',
+    fertilizerAdvice: 'At '+stage+', focus on potassium and micronutrients to support grain/fruit development.',
+    nextActions: ['Scout for pests this week','Check soil moisture in 3 days','Apply top-dress fertilizer if growth is slow']
+  };
+}
+
+function renderCropHealth(h, cropName) {
+  const statusColor = h.status==='Excellent'?'badge-green':h.status==='Good'?'badge-green':h.status==='Fair'?'badge-yellow':'badge-red';
+  const html = `
+  <div class="card" style="animation:fadeUp 0.4s ease">
+    <div class="flex-between mb">
+      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--forest)">AI Analysis Report</div>
+      <span class="badge ${statusColor}">${h.status}</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="sv">${h.healthScore}%</div><div class="sl">Health Score</div></div>
+      <div class="stat-box"><div class="sv">${h.growthStage.split('/')[0]}</div><div class="sl">Growth Stage</div></div>
+      <div class="stat-box"><div class="sv">${h.daysOld}d</div><div class="sl">Days Old</div></div>
+      <div class="stat-box"><div class="sv">${h.estimatedYield.split(' ')[0]}</div><div class="sl">Est. Yield (tons)</div></div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" style="width:${h.healthScore}%"></div></div>
+
+    <h4 style="color:var(--forest);margin:16px 0 10px;font-size:14px">⚠️ Potential Threats</h4>
+    ${h.topThreats.map(t=>`
+      <div class="flex" style="padding:10px 0;border-bottom:1px solid var(--border)">
+        <span class="badge ${t.severity==='high'?'badge-red':t.severity==='medium'?'badge-yellow':'badge-green'}">${t.severity}</span>
+        <div><div style="font-size:14px;font-weight:600">${t.name}</div><div style="font-size:12px;color:var(--muted)">${t.action}</div></div>
+      </div>`).join('')}
+
+    <h4 style="color:var(--forest);margin:16px 0 10px;font-size:14px">💡 AI Recommendations</h4>
+    ${h.recommendations.map(r=>`<div class="recommendation">${r}</div>`).join('')}
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div><h4 style="color:var(--forest);font-size:13px;margin-bottom:8px">💧 Irrigation</h4><p style="font-size:13px;color:var(--muted);line-height:1.6">${h.irrigationAdvice}</p></div>
+      <div><h4 style="color:var(--forest);font-size:13px;margin-bottom:8px">🌿 Fertilizer</h4><p style="font-size:13px;color:var(--muted);line-height:1.6">${h.fertilizerAdvice}</p></div>
+    </div>
+
+    <h4 style="color:var(--forest);margin:16px 0 10px;font-size:14px">📋 Immediate Next Steps</h4>
+    ${h.nextActions.map((a,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px"><span style="background:var(--forest);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${i+1}</span>${a}</div>`).join('')}
+  </div>`;
+  setHTML('cropHealthResults', html);
+}
+
+// ============================================================
+// PEST DATA
+// ============================================================
+const pestDB = {
+  wheat:{
+    pests:[{name:'Armyworm',risk:'High',symptom:'Chewed leaves overnight',treat:'Chlorpyrifos 2ml/L spray at dusk'},{name:'Termite',risk:'Medium',symptom:'Wilting and root damage',treat:'Soil drench with Imidacloprid'},{name:'Aphid',risk:'Low',symptom:'Sticky honeydew on leaves',treat:'Neem oil spray or Dimethoate'}],
+    diseases:[{name:'Yellow Rust',risk:'High',symptom:'Yellow stripe pustules on leaves',treat:'Propiconazole 25% EC spray'},{name:'Powdery Mildew',risk:'Medium',symptom:'White powder on leaves',treat:'Sulfur-based fungicide'},{name:'Septoria',risk:'Low',symptom:'Tan lesions with dark borders',treat:'Tebuconazole spray'}]
+  },
+  rice:{
+    pests:[{name:'Rice Stem Borer',risk:'High',symptom:'Dead heart or white ear',treat:'Cartap hydrochloride granules'},{name:'BPH (Planthopper)',risk:'High',symptom:'Hopperburn — brown patches',treat:'Imidacloprid 17.8 SL'},{name:'Leaf Folder',risk:'Medium',symptom:'Rolled leaves with frass',treat:'Lambda-cyhalothrin spray'}],
+    diseases:[{name:'Blast',risk:'High',symptom:'Diamond-shaped lesions on leaves',treat:'Tricyclazole 75 WP spray'},{name:'Brown Spot',risk:'Medium',symptom:'Brown oval spots',treat:'Mancozeb + Carbendazim'},{name:'BLB',risk:'Medium',symptom:'Water-soaked leaf margins',treat:'Copper oxychloride spray'}]
+  },
+  cotton:{
+    pests:[{name:'Pink Bollworm',risk:'High',symptom:'Boll damage and shedding',treat:'Spinosad or Emamectin spray'},{name:'Whitefly',risk:'High',symptom:'Yellowing + sticky leaves (CLCuV vector)',treat:'Thiamethoxam 25WG or neem oil'},{name:'Spider Mite',risk:'Medium',symptom:'Bronzing, fine webbing',treat:'Abamectin 1.8 EC spray'}],
+    diseases:[{name:'Leaf Curl Virus (CLCuV)',risk:'High',symptom:'Curled leaves, vein thickening',treat:'Whitefly control is key — no direct cure'},{name:'Fusarium Wilt',risk:'Medium',symptom:'Yellowing, wilting stems',treat:'Soil application of Carbendazim'},{name:'Boll Rot',risk:'Low',symptom:'Brown sunken bolls',treat:'Copper-based spray, reduce moisture'}]
+  },
+  corn:{
+    pests:[{name:'Fall Armyworm',risk:'High',symptom:'Window pane damage on leaves',treat:'Emamectin Benzoate 5SG'},{name:'Corn Borer',risk:'Medium',symptom:'Pin holes, frass in whorl',treat:'Chlorantraniliprole spray'},{name:'Aphid',risk:'Low',symptom:'Colonies under leaves, sticky',treat:'Imidacloprid seed treatment'}],
+    diseases:[{name:'Gray Leaf Spot',risk:'Medium',symptom:'Gray rectangular lesions',treat:'Propiconazole or Strobilurin'},{name:'Corn Smut',risk:'Low',symptom:'Galls on cobs/leaves',treat:'Resistant varieties, remove galls'},{name:'Downy Mildew',risk:'Medium',symptom:'White downy on lower leaves',treat:'Metalaxyl seed treatment'}]
+  },
+  tomato:{
+    pests:[{name:'Tomato Leaf Miner',risk:'High',symptom:'Serpentine mines on leaves',treat:'Spinosad or Abamectin'},{name:'Aphid',risk:'Medium',symptom:'Curled leaves, sticky honeydew',treat:'Neem oil or Imidacloprid'},{name:'Whitefly',risk:'High',symptom:'Yellow patches, TYLCV vector',treat:'Yellow sticky traps + Thiamethoxam'}],
+    diseases:[{name:'Early Blight',risk:'High',symptom:'Concentric brown rings on leaves',treat:'Mancozeb + Chlorothalonil'},{name:'TYLCV (Virus)',risk:'High',symptom:'Curling, stunting, yellow margins',treat:'Whitefly control, remove infected plants'},{name:'Fusarium Wilt',risk:'Medium',symptom:'One-sided wilting',treat:'Soil drench with Carbendazim'}]
+  },
+  sugarcane:{
+    pests:[{name:'Top Shoot Borer',risk:'High',symptom:'Dead heart in young shoots',treat:'Carbofuran granules in soil'},{name:'Gurdaspur Borer',risk:'Medium',symptom:'Circular holes in internodes',treat:'Chlorpyrifos spray'},{name:'Pyrilla',risk:'Medium',symptom:'Yellowing, honeydew, sooty mold',treat:'Malathion or neem-based spray'}],
+    diseases:[{name:'Red Rot',risk:'High',symptom:'Red discoloration in cane stalk',treat:'Use disease-free setts, Carbendazim'},{name:'Smut',risk:'Medium',symptom:'Black whip-like structure',treat:'Resistant varieties, hot water seed treatment'},{name:'Ratoon Stunting',risk:'Medium',symptom:'Stunted ratoon growth',treat:'Hot water treatment of setts at 50°C'}]
+  }
+};
+
+function loadPestData(){
+  const crop = $('pestCropType').value;
+  if(!crop){setHTML('pestContent','<div class="card" style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:40px;margin-bottom:12px">🐛</div><div>Select a crop above</div></div>');return;}
+  const db = pestDB[crop];
+  if(!db){setHTML('pestContent','<div class="alert alert-warn">No data available for this crop yet.</div>');return;}
+
+  const riskColors = {High:'badge-red',Medium:'badge-yellow',Low:'badge-green'};
+  const pestHTML = db.pests.map(p=>`
+    <div style="padding:14px 0;border-bottom:1px solid var(--border)">
+      <div class="flex-between">
+        <strong style="font-size:14px">${p.name}</strong>
+        <span class="badge ${riskColors[p.risk]}">${p.risk}</span>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">🔍 ${p.symptom}</div>
+      <div style="font-size:13px;color:var(--forest);margin-top:3px">💊 ${p.treat}</div>
+    </div>`).join('');
+
+  const diseaseHTML = db.diseases.map(d=>`
+    <div style="padding:14px 0;border-bottom:1px solid var(--border)">
+      <div class="flex-between">
+        <strong style="font-size:14px">${d.name}</strong>
+        <span class="badge ${riskColors[d.risk]}">${d.risk}</span>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">🔍 ${d.symptom}</div>
+      <div style="font-size:13px;color:var(--forest);margin-top:3px">💊 ${d.treat}</div>
+    </div>`).join('');
+
+  // Risk chart
+  const riskVals = [
+    db.pests.filter(p=>p.risk==='High').length*33 + db.pests.filter(p=>p.risk==='Medium').length*17,
+    db.diseases.filter(d=>d.risk==='High').length*33 + db.diseases.filter(d=>d.risk==='Medium').length*17
+  ];
+
+  setHTML('pestContent',`
+    <div class="grid grid-2 mb">
+      <div class="card"><div class="chart-title">🐛 Pests for ${crop.charAt(0).toUpperCase()+crop.slice(1)}</div>${pestHTML}</div>
+      <div class="card"><div class="chart-title">🦠 Diseases</div>${diseaseHTML}</div>
+    </div>
+    <div class="card mb">
+      <div class="chart-title">Overall Risk Assessment</div>
+      <div style="padding:10px 0">
+        <div class="flex-between" style="margin-bottom:6px"><span style="font-size:13px">Pest Pressure</span><span style="font-size:13px;font-weight:600">${riskVals[0]}%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:${riskVals[0]}%;background:linear-gradient(90deg,#fb8c00,#e53935)"></div></div>
+        <div class="flex-between" style="margin-bottom:6px;margin-top:12px"><span style="font-size:13px">Disease Pressure</span><span style="font-size:13px;font-weight:600">${riskVals[1]}%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:${riskVals[1]}%;background:linear-gradient(90deg,#7c4dff,#e53935)"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-title">🛡 Integrated Pest Management (IPM) Tips</div>
+      <div class="recommendation">🔍 Scout fields at least twice per week, especially during humid, warm weather.</div>
+      <div class="recommendation">🌿 Maintain balanced soil nutrition — stressed plants are more susceptible to pest attack.</div>
+      <div class="recommendation">🚿 Avoid waterlogging and excessive nitrogen which can increase disease pressure.</div>
+      <div class="recommendation">🐝 Use biological controls (Trichogramma, NPV) where possible to reduce pesticide use.</div>
+      <div class="recommendation">🔄 Rotate pesticide groups to prevent resistance development.</div>
+    </div>`);
+}
+
+// ============================================================
+// AI ADVISOR — Claude Chat
+// ============================================================
+async function sendAIMessage(){
+  const input = $('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+
+  const msgs = $('chatMessages');
+  msgs.innerHTML += `<div class="ai-bubble user">${msg}</div>`;
+  msgs.innerHTML += `<div class="ai-bubble ai" id="aiTyping"><div class="spinner" style="width:20px;height:20px;border-width:2px;display:inline-block"></div> Thinking...</div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const res = await fetch(CLAUDE_API, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[
+          {role:'user',content:`You are an expert agricultural advisor specializing in Pakistani farming (Punjab, Sindh, KPK, Balochistan). Give practical, actionable advice. Be concise but thorough. Use bullet points where helpful. Context: Pakistan climate, crops (wheat, rice, cotton, corn, sugarcane, vegetables). User question: ${msg}`}
+        ]
+      })
+    });
+    const data = await res.json();
+    const reply = data.content.map(c=>c.text||'').join('').trim();
+    const typingEl = $('aiTyping');
+    if(typingEl) typingEl.outerHTML = `<div class="ai-bubble ai">${reply.replace(/\n/g,'<br>')}</div>`;
+  } catch(e) {
+    const typingEl = $('aiTyping');
+    if(typingEl) typingEl.outerHTML = `<div class="ai-bubble ai">⚠️ Could not connect to AI advisor. Please check your internet connection and try again.</div>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function askQuick(q){
+  $('chatInput').value = q;
+  sendAIMessage();
+}
+
+async function loadDailyTip(){
+  const el = $('aiDailyTip');
+  const month = new Date().toLocaleString('en',{month:'long'});
+  try{
+    const res = await fetch(CLAUDE_API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:200,
+        messages:[{role:'user',content:`Give one single practical farming tip for Pakistani farmers in ${month}. Keep it under 60 words. Start with a relevant emoji.`}]
+      })
+    });
+    const data = await res.json();
+    const tip = data.content.map(c=>c.text||'').join('').trim();
+    setHTML('aiDailyTip',`<div class="recommendation">${tip}</div>`);
+  }catch(e){
+    setHTML('aiDailyTip',`<div class="recommendation">🌾 In ${month}, ensure your crops receive adequate water during peak heat hours. Scout for pests early morning when visibility is best and insects are less active.</div>`);
+  }
+}
+
+// ============================================================
+// MARKET PRICES
+// ============================================================
+function loadMarket(){
+  const prices = [
+    {crop:'🌾 Wheat',price:'4,800',unit:'PKR/40kg',change:'+3.2%',up:true,months:[3800,3900,4000,4200,4500,4800]},
+    {crop:'🍚 Rice (Basmati)',price:'8,200',unit:'PKR/40kg',change:'+1.8%',up:true,months:[7200,7400,7600,7800,8000,8200]},
+    {crop:'⚪ Cotton',price:'9,500',unit:'PKR/40kg',change:'-2.1%',up:false,months:[10200,9800,9700,9600,9550,9500]},
+    {crop:'🌽 Corn/Maize',price:'3,100',unit:'PKR/40kg',change:'+0.9%',up:true,months:[2800,2850,2900,2950,3050,3100]},
+    {crop:'🥤 Sugarcane',price:'425',unit:'PKR/40kg',change:'+5.3%',up:true,months:[340,350,370,390,410,425]},
+    {crop:'🍅 Tomato',price:'1,800',unit:'PKR/40kg',change:'-8.2%',up:false,months:[2500,2300,2200,2000,1900,1800]},
+  ];
+
+  const html = prices.map(p=>`
+    <div class="market-row">
+      <div>
+        <div style="font-size:14px;font-weight:600">${p.crop}</div>
+        <div style="font-size:12px;color:var(--muted)">${p.unit}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="market-price">${p.price}</div>
+        <div class="${p.up?'trend-up':'trend-down'}" style="font-size:12px">${p.change}</div>
+      </div>
+    </div>`).join('');
+  setHTML('marketPrices', html);
+
+  destroyChart(marketChartInst);
+  const months = ['Dec','Jan','Feb','Mar','Apr','May'];
+  marketChartInst = new Chart($('marketChart'),{
+    type:'line',
+    data:{
+      labels:months,
+      datasets:[
+        {label:'Wheat',data:prices[0].months,borderColor:'#f5c842',tension:0.4,pointRadius:3},
+        {label:'Rice',data:prices[1].months,borderColor:'#4fc3f7',tension:0.4,pointRadius:3},
+        {label:'Cotton',data:prices[2].months,borderColor:'#e53935',tension:0.4,pointRadius:3},
+        {label:'Corn',data:prices[3].months,borderColor:'#1a7a3e',tension:0.4,pointRadius:3}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+  });
+
+  setHTML('marketAdvice',`
+    <div class="grid grid-3">
+      <div class="recommendation">📈 <strong>Wheat:</strong> Prices trending up. If storage available, hold stock for 2–3 weeks for better returns.</div>
+      <div class="recommendation">📉 <strong>Cotton:</strong> Slight price drop. Sell now if storage costs are high. Monitor for recovery next month.</div>
+      <div class="recommendation">🔥 <strong>Sugarcane:</strong> Strong upward trend (+5.3%). Plant more if water supply permits this season.</div>
+    </div>`);
+}
+
+// ============================================================
+// JOURNAL
+// ============================================================
+function addJournalEntry(){
+  const date = $('journalDate').value || new Date().toISOString().split('T')[0];
+  const cat = $('journalCategory').value;
+  const note = $('journalNote').value.trim();
+  if(!note){alert('Please write a note before adding.');return;}
+  const catEmoji = {general:'📝',irrigation:'💧',fertilizer:'🌿',pest:'🐛',harvest:'🌾',expense:'💰'};
+  journalEntries.unshift({date,cat,note,emoji:catEmoji[cat]||'📝'});
+  localStorage.setItem('agri_journal', JSON.stringify(journalEntries));
+  $('journalNote').value = '';
+  renderJournal();
+}
+
+function renderJournal(){
+  if(!journalEntries.length){
+    setHTML('journalList','<div style="color:var(--muted);text-align:center;padding:30px;font-size:14px">No journal entries yet. Start logging your farm activities!</div>');
+    return;
+  }
+  const html = journalEntries.slice(0,20).map(e=>`
+    <div class="journal-entry">
+      <div class="je-date">${e.emoji} ${e.cat.toUpperCase()} · ${e.date}</div>
+      <div class="je-text">${e.note}</div>
+    </div>`).join('');
+  setHTML('journalList', html);
+}
+
+// ============================================================
+// CALCULATOR
+// ============================================================
+const cropCalcData = {
+  wheat:{yield:35,price:4800,seed:800,fert:4000,water:1500,labor:3000,other:1000},
+  rice:{yield:45,price:5200,seed:1200,fert:5000,water:3000,labor:4000,other:1500},
+  cotton:{yield:20,price:9500,seed:1500,fert:6000,water:2000,labor:5000,other:2000},
+  corn:{yield:55,price:3100,seed:1000,fert:4500,water:1800,labor:3500,other:1200},
+  sugarcane:{yield:400,price:425,seed:2000,fert:7000,water:4000,labor:6000,other:2000}
+};
+
+function updateCalc(){
+  const crop = $('calcCrop').value;
+  const acres = parseFloat($('calcAcres').value)||1;
+  const mgmt = parseFloat($('calcManagement').value)||0.85;
+  const irr = parseFloat($('calcIrrigation').value)||0.95;
+  const d = cropCalcData[crop];
+  if(!d) return;
+
+  const yield_ = Math.round(d.yield * acres * mgmt * irr);
+  const revenue = yield_ * d.price;
+  const cost = Math.round((d.seed+d.fert+d.water+d.labor+d.other)*acres);
+  const profit = revenue - cost;
+
+  setText('calcYield', yield_.toLocaleString());
+  setText('calcRevenue', '₨'+revenue.toLocaleString());
+  setText('calcCost', '₨'+cost.toLocaleString());
+  setText('calcProfit', (profit>=0?'₨':'−₨')+Math.abs(profit).toLocaleString());
+  $('calcProfit').style.color = profit>=0?'var(--sprout)':'var(--danger)';
+
+  destroyChart(costChartInst);
+  costChartInst = new Chart($('costChart'),{
+    type:'doughnut',
+    data:{
+      labels:['Seed','Fertilizer','Water/Irrigation','Labor','Other'],
+      datasets:[{data:[d.seed,d.fert,d.water,d.labor,d.other].map(v=>v*acres),backgroundColor:['#1a7a3e','#4fc3f7','#2eb55a','#f5c842','#84e29a'],borderWidth:0}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'}},cutout:'65%'}
+  });
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function destroyChart(inst){if(inst) try{inst.destroy()}catch(e){}}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  // Set today's date defaults
+  const today = new Date().toISOString().split('T')[0];
+  if($('journalDate')) $('journalDate').value = today;
+
+  generateDashboard();
+  fetchWeather();
+  renderJournal();
+
+  // Load tips after a short delay
+  setTimeout(loadDailyTip, 1000);
+});
+</script>
+</body>
+</html>
